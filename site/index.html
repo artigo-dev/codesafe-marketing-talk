@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codesafe: from the first threat to the verified patch</title>
+<meta name="description" content="Websites are attacked every day. codesafe stops the attack before the update is even installed: on WordPress sites, and across a hosting company's whole fleet.">
+<link rel="stylesheet" href="deck/deck.css">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+
+<!--
+	A short deck in plain English: how codesafe protects a website, WordPress first, and what a
+	hosting company gets from it. The speaker notes carry the detail the slides leave out.
+
+	Talking points go in <aside class="notes">, shown by the presenter view (P). The proof slide's
+	figures are codesafe's own count for the month it names.
+-->
+
+<main class="deck">
+
+	<section class="slide" id="title">
+		<div class="eyebrow">codesafe <span class="on">//</span> website protection that acts</div>
+		<div class="word"><span class="a">From the first threat</span><br><span class="b">to the verified patch</span></div>
+		<p class="claim">Your websites are attacked every day. codesafe stops the attack <span class="g">before the update is even installed</span>.</p>
+		<div class="rule"></div>
+		<p class="sub">ovos media, Vienna</p>
+		<aside class="notes">
+			<p>codesafe is not another error monitor. It starts with attacks. The headline is the product's own claim: it follows a threat from the moment it shows up until the fix is proven to hold.</p>
+			<p>Three parts: why speed matters now, what codesafe does on a WordPress site, and why a hosting company would want it.</p>
+			<p>Press P for this window, T if the projector washes the dark theme out.</p>
+		</aside>
+	</section>
+
+	<section class="slide" id="why-now">
+		<div class="eyebrow">why now</div>
+		<p class="statement">AI writes the exploit. <span class="g">AI has to write the patch.</span></p>
+		<ul class="points">
+			<li class="fragment">Finding a hole in a plugin now takes minutes of machine work.</li>
+			<li class="fragment bad">Attackers use a fresh vulnerability before most site owners have read the advisory.</li>
+			<li class="fragment">A defence that waits for the next update window has already lost.</li>
+		</ul>
+		<aside class="notes">
+			<p>The gap that matters is the time between a vulnerability becoming public and the site being updated. That gap used to be days of safety. Now it is the attack window.</p>
+			<p>Most tools stop at an alert, which still leaves a person to act. codesafe is built to act inside that gap.</p>
+		</aside>
+	</section>
+
+	<section class="slide" id="loop">
+		<div class="eyebrow">what codesafe does</div>
+		<h2>Most tools stop at the alert. <span class="g">codesafe keeps going.</span></h2>
+		<div class="flow tight">
+			<div class="box">identify<small>attacks, errors, vulnerable plugins</small></div>
+			<div class="arrow"></div>
+			<div class="box good">shield<small>refuse the attack on the site</small></div>
+			<div class="arrow"></div>
+			<div class="box">patch<small>a pull request</small></div>
+			<div class="arrow"></div>
+			<div class="box">verify<small>prove the fix held</small></div>
+			<div class="arrow"></div>
+			<div class="box">learn<small>from every verdict</small></div>
+		</div>
+		<ul class="points">
+			<li class="fragment">It works around the clock and calls a person only when a person is needed.</li>
+			<li class="fragment">It never merges code by itself: what goes in stays a person's decision.</li>
+		</ul>
+		<aside class="notes">
+			<p>Five steps, one loop. Identify: every attack, probe, error and vulnerable plugin becomes one case, ranked on arrival. Shield: a rule on the site refuses the attack pattern while the real fix is on its way. Patch: the AI explains the cause and opens a pull request. Verify: after the release it runs the failed request again. Learn: every night it checks its own rules, what they caught wrongly and what slipped past.</p>
+			<p>Shield and patch run side by side: the rule guards the door while the fix ships.</p>
+		</aside>
+	</section>
+
+	<section class="slide" id="wordpress">
+		<div class="eyebrow">on a WordPress site</div>
+		<h2>Install the plugin, <span class="g">paste a key</span></h2>
+		<table class="data">
+			<thead><tr><th>what it watches</th><th>what the site owner gets</th></tr></thead>
+			<tbody>
+				<tr><td>installed plugins and themes</td><td>every published vulnerability in them, with the fixed version named</td></tr>
+				<tr><td>attacks and probes</td><td>scans, exploit attempts and refused logins, grouped by attacker</td></tr>
+				<tr><td>files on the server</td><td>a planted file or a changed core file, reported</td></tr>
+				<tr><td>errors in the site's own code</td><td>one line per fault with a count, PHP and browser alike</td></tr>
+				<tr class="hl"><td>every request, before WordPress loads</td><td class="g">the Shield: an exploit attempt gets a 403</td></tr>
+			</tbody>
+		</table>
+		<ul class="points">
+			<li class="fragment">One inbox says which site needs a person today, most urgent first.</li>
+		</ul>
+		<aside class="notes">
+			<p>WordPress is where most of the risk sits: the core is solid, the plugins are where holes are published. The plugin reports what is installed and what attacks arrive, and it runs the Shield.</p>
+			<p>It is not WordPress only: the same rules run on Node.js and on any PHP application, and one codesafe watches a mixed fleet.</p>
+		</aside>
+	</section>
+
+	<section class="slide" id="shield">
+		<div class="eyebrow">the virtual patch</div>
+		<h2>While the update waits, <span class="g">the rule is already live</span></h2>
+		<div class="flow">
+			<div class="box bad">a hole is published<small>in a plugin the site runs</small></div>
+			<div class="arrow"></div>
+			<div class="box">codesafe writes a rule<small>from the vendor's own fix</small></div>
+			<div class="arrow">within 5 min</div>
+			<div class="box good">the site refuses the exploit<small>before the plugin's code runs</small></div>
+			<div class="arrow good">after the update</div>
+			<div class="box">the rule is lifted<small>by itself</small></div>
+		</div>
+		<ul class="points">
+			<li class="fragment">Each rule is tried first: it must stop the attack and let honest visitors through.</li>
+			<li class="fragment">A rule that turns real visitors away sets itself back to watching.</li>
+			<li class="fragment bad">A virtual patch buys time. The update is still the fix, and codesafe keeps saying so.</li>
+		</ul>
+		<div class="term"><b>virtual patch</b><span>a rule that refuses one known attack on the site until the vulnerable code is updated.</span></div>
+		<aside class="notes">
+			<p>This is the slide that answers "how does it protect a site". No proxy in front: the rule runs inside the site, and every site pulls its rules by itself within five minutes. A rule blocks at once where codesafe is certain, and watches first where it is not.</p>
+			<p>Not every vulnerability can be covered by a request rule. For those the answer is the update, and codesafe names it.</p>
+		</aside>
+	</section>
+
+	<section class="slide" id="hosting">
+		<div class="eyebrow">for hosting companies</div>
+		<h2>Customers update late. <span class="g">Their sites stay yours to keep online.</span></h2>
+		<table class="data">
+			<thead><tr><th>the hoster's problem</th><th>with codesafe</th></tr></thead>
+			<tbody>
+				<tr><td>a hacked customer site: abuse reports, blocked addresses, clean-up tickets</td><td>the days between a published hole and the customer's update are covered by a rule on the site</td></tr>
+				<tr><td>no view of what customers run</td><td>which customers have a vulnerable plugin, which sites are under attack now</td></tr>
+				<tr><td>no staff to tune a firewall per site</td><td>a plugin and a key; rules arrive by themselves</td></tr>
+				<tr><td>nothing concrete to tell the customer</td><td>"Plugin X has a known hole. It is shielded. Update to version Y."</td></tr>
+				<tr><td>data that must stay in the EU</td><td>an instance of your own; personal data is masked on arrival</td></tr>
+			</tbody>
+		</table>
+		<ul class="points">
+			<li class="fragment">One instance, one price, however many sites point at it.</li>
+		</ul>
+		<aside class="notes">
+			<p>A hoster carries the cost of a customer's late update. codesafe turns that into a service the hoster can offer: managed protection with a clear message to the customer.</p>
+		</aside>
+	</section>
+
+	<section class="slide" id="proof">
+		<div class="eyebrow">proof <span class="on">//</span> our own sites, 1 to 30 November 2026</div>
+		<h2>Measured by our own codesafe, <span class="g">not borrowed from a report</span></h2>
+		<ul class="points">
+			<li class="fragment">6,937 attack requests from 1,083 addresses in 1,327 waves, 22 of them exploit attempts.</li>
+			<li class="fragment">480,521 reports from 28 projects read and ranked. Nobody had to triage them by hand.</li>
+			<li class="fragment">A one-week pilot: we set it up together in a few hours and read the first week's attacks with you.</li>
+		</ul>
+		<p class="claim fragment">Every attack is a free penetration test, <span class="g">if someone reads it</span>.</p>
+		<aside class="notes">
+			<p>Figures from codesafe's own count for 1 to 30 November 2026 (security figures, 30 days). Against all traffic the hostile share is small: 1 request in 13,424 of the 91 million counted on 12 sites; on small WordPress sites it is 1 to 2 in 100.</p>
+			<p>The pilot: one week, set up together.</p>
+		</aside>
+	</section>
+
+	<section class="slide" id="end">
+		<div class="eyebrow">thank you <span class="on">//</span> questions?</div>
+		<div class="word"><span class="a">Questions</span></div>
+		<p class="claim">codesafe: <a class="g" href="https://ovos.github.io/codesafe/" target="_blank" rel="noopener">ovos.github.io/codesafe</a></p>
+		<p class="claim">ovos media: <a class="g" href="https://ovos.at/" target="_blank" rel="noopener">ovos.at</a></p>
+		<aside class="notes">
+			<p>Likely questions: is it a firewall in front of the site (no, it runs inside the site, no proxy); does it replace updates (no, it covers the time until the update); does it only work with WordPress (no, also Node.js and any PHP application).</p>
+		</aside>
+	</section>
+
+</main>
+
+<script src="deck/deck.js"></script>
+<script>
+	Deck.start({
+		id: 'codesafe-marketing',
+		languages: ['en'],
+	});
+</script>
+</body>
+</html>
