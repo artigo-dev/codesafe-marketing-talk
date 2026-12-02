@@ -862,13 +862,14 @@ pre.code .hl { background: rgba(252, 238, 10, 0.10); display: inline-block; widt
 
 /* the language: each text is there twice, <html lang> shows one */
 
-html[lang="pl"] [lang="en"],
-html[lang="en"] [lang="pl"]
+html:not([lang="en"]) [lang="en"],
+html:not([lang="de"]) [lang="de"],
+html:not([lang="pl"]) [lang="pl"]
 {
 	display: none !important;
 }
 
-/* by the slide counter: ? (the list of keys), the moon and the sun (the theme on screen lit), EN · PL (the
+/* by the slide counter: ? (the list of keys), the moon and the sun (the theme on screen lit), EN · DE (the
    language on screen lit) */
 
 .chrome button
@@ -895,6 +896,7 @@ html[lang="en"] [lang="pl"]
 }
 
 html[lang="en"] .chrome .language .en,
+html[lang="de"] .chrome .language .de,
 html[lang="pl"] .chrome .language .pl,
 html:not([data-theme="light"]) .chrome .theme .dark,
 html[data-theme="light"] .chrome .theme .light
@@ -3938,4 +3940,80 @@ body.overview .slide.overview-out
 	{
 		transition: none;
 	}
+}
+
+/* slide 4: beside each line, the row of codesafe's own screen it describes (fake data), in the theme on screen */
+
+#wordpress table.data
+{
+	font-size: 23px;
+}
+
+#wordpress table.data td
+{
+	padding: 12px 24px 12px 0;
+	vertical-align: middle;
+}
+
+#wordpress table.data td.shot
+{
+	width: 610px;
+	padding-right: 0;
+}
+
+#wordpress .shot img
+{
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+}
+
+#wordpress ul.points
+{
+	margin-top: 24px;
+}
+
+#wordpress ul.points .shot img
+{
+	margin-top: 14px;
+}
+
+/* slide 6: under the table, codesafe's line for three customer sites and a request that arrived masked (fake data) */
+
+#hosting table.data
+{
+	font-size: 23px;
+}
+
+#hosting table.data td
+{
+	padding: 12px 24px 12px 0;
+}
+
+#hosting .shots
+{
+	display: flex;
+	gap: 32px;
+	align-items: flex-start;
+	margin-top: 20px;
+}
+
+/* one height for both, so the two sit as one strip */
+#hosting .shots img
+{
+	display: block;
+	width: auto;
+	height: 110px;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+}
+
+html[data-theme="light"] #wordpress .shot img.dark,
+html:not([data-theme="light"]) #wordpress .shot img.light,
+html[data-theme="light"] #hosting .shots img.dark,
+html:not([data-theme="light"]) #hosting .shots img.light
+{
+	display: none;
 }

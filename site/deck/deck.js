@@ -3,8 +3,9 @@
 	
 	Deck.start({id, stations, languages}) starts it: the talk's id names its BroadcastChannel, its
 	presenter window and what it keeps in localStorage, so that two decks open in one browser keep their
-	own; the stations are the road's names; languages is ['en'] (the default) or ['en', 'pl'], and only
-	with both do J, the EN · PL toggle and ?lang=pl exist (the Polish then in deck/i18n.pl.js).
+	own; the stations are the road's names; languages is ['en'] (the default) or English and one more,
+	such as ['en', 'de'], and only with two do J, the EN · DE toggle and ?lang=de exist (the second
+	language's texts for the engine then in deck/i18n.<language>.js, as window.DeckI18n.<language>).
 	
 	Keys
 		→ ↓ Space PgDn   next fragment, then next slide
@@ -22,7 +23,7 @@
 		R                replay the demo on this slide
 		L                run it live (only where the talk's server answers)
 		S                replay speed
-		J                English / Polish, in a deck of two languages (the toggle by the slide counter
+		J                English / the second language, in a deck of two (the toggle by the slide counter
 	                 does the same)
 		? / H            this list of keys, in a panel over the deck (and the ? by the slide counter);
 		                 Esc, ?, H or a click beside it closes it, any other key closes it and acts.
@@ -37,12 +38,13 @@
 	presses of → left before the next slide; a dim +0 once all are shown. The presenter's window shows it too.
 	
 	?all in the URL shows every fragment at once, for reading the deck rather than presenting it.
-	?lang=pl opens a deck of two languages in Polish; otherwise the language last chosen, else English.
+	?lang=de opens a deck of two languages in the second one; otherwise the language last chosen, else
+	English.
 	
 	In a deck of two languages every text of the slides is there in both, side by side (<span
-	lang="en">…</span><span lang="pl">…</span>); <html lang> shows one. The engine's and the demos' own
-	texts go through Deck.t(), their Polish in deck/i18n.pl.js; in an English deck Deck.t() only fills
-	in the values.
+	lang="en">…</span><span lang="de">…</span>); <html lang> shows one. The engine's and the demos' own
+	texts go through Deck.t(), the second language's in deck/i18n.<language>.js (window.DeckI18n); in an
+	English deck Deck.t() only fills in the values.
 	
 	A demo slide holds <div class="demo" data-demo="name" data-…>; the
 	renderer registered under that name draws the events of a run, recorded
@@ -70,39 +72,54 @@ const Deck = (() =>
 	let live = false;
 	let speed = 0;
 	
-	/* ---- the language: every text in English and Polish, <html lang> shows one ---- */
+	/* ---- the language: every text in English and the second language, <html lang> shows one ---- */
 	
 	const title = document.title;
 	const missing = new Set();
 	
-	const language = () => document.documentElement.lang === 'pl' ? 'pl' : 'en';
+	/** the deck's second language, null in an English deck */
+	const second = () => languages[1] ?? null;
 	
-	/** a text the engine or a demo draws, in the language on screen: the English is the key into
-	    deck/i18n.pl.js, {name} a value filled in */
-	const t = (text, values = {}) =>
+	/** the second language's name, for the toggle's title and the list of keys */
+	const names = {de: 'German', pl: 'Polish'};
+	
+	const language = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
+	
+	/** a text in the given language: the English is the key into deck/i18n.<language>.js, {name} a value
+	    filled in; a text missing there shows in English, reported once */
+	const textIn = (chosen, text, values = {}) =>
 	{
 		let said = text;
-		if(language() === 'pl')
+		if(chosen !== 'en')
 		{
-			said = window.DeckPolish?.[text];
+			said = window.DeckI18n?.[chosen]?.[text];
 			if(said === undefined)
 			{
 				said = text;
-				if(missing.has(text) === false)
+				if(missing.has(`${chosen} ${text}`) === false)
 				{
-					missing.add(text);
-					console.warn('no Polish for', text);
+					missing.add(`${chosen} ${text}`);
+					console.warn(`no ${chosen} for`, text);
 				}
 			}
 		}
-		
+	
 		return said.replace(/\{(\w+)\}/g, (match, name) => name in values ? String(values[name]) : match);
 	};
 	
-	/** a number with its decimals: a decimal comma in Polish */
-	const decimal = (value, digits) => language() === 'pl'
-		? value.toFixed(digits).replace('.', ',')
-		: value.toFixed(digits);
+	/** a text the engine or a demo draws, in the language on screen */
+	const t = (text, values = {}) => textIn(language(), text, values);
+	
+	/** a text in every language of the deck, side by side, for markup drawn once: <html lang> shows one */
+	const inEach = (text) => languages.map((code) => `<span lang="${code}">${textIn(code, text)}</span>`).join('');
+	
+	/** the second language's name in the language on screen: "English / German" */
+	const secondName = () => second() === null ? '' : t(names[second()] ?? second());
+	
+	/** a number with its decimals: a decimal comma in every language but English */
+	const decimal = (value, digits) => language() === 'en'
+		? value.toFixed(digits)
+		: value.toFixed(digits).replace('.', ',');
 	
 	/* ---- the road: every station once, every divider and the map drawn from it ---- */
 	
@@ -278,7 +295,7 @@ const Deck = (() =>
 				demo.insertAdjacentHTML('beforeend', `
 					<div class="demo-foot">
 						<span class="source"></span>
-						<span class="keys"><button type="button" data-key="replay"><kbd>R</kbd> <span lang="en">replay</span><span lang="pl">powtórz</span></button> · <button type="button" data-key="speed"><kbd>S</kbd> <span lang="en">speed</span><span lang="pl">tempo</span></button><span class="live-only"> · <button type="button" data-key="live"><kbd>L</kbd> <span lang="en">live</span><span lang="pl">na żywo</span></button></span></span>
+						<span class="keys"><button type="button" data-key="replay"><kbd>R</kbd> ${inEach('replay')}</button> · <button type="button" data-key="speed"><kbd>S</kbd> ${inEach('speed')}</button><span class="live-only"> · <button type="button" data-key="live"><kbd>L</kbd> ${inEach('live')}</button></span></span>
 					</div>`);
 			}
 		}
@@ -511,13 +528,14 @@ const Deck = (() =>
 					<iframe class="current" title="current slide"></iframe>
 					<iframe class="upcoming" title="next slide"></iframe>
 				</div>
-				<div class="notes"><h4><span lang="en">NOTES</span><span lang="pl">NOTATKI</span></h4><div class="text"></div></div>
+				<div class="notes"><h4>${inEach('NOTES')}</h4><div class="text"></div></div>
 			</div>`;
 		const base = `${location.pathname}?embed`;
 		const current = document.querySelector('.presenter .current');
 		const upcoming = document.querySelector('.presenter .upcoming');
 		const notes = document.querySelector('.presenter .notes .text');
 		const where = document.querySelector('.presenter .where');
+		const left = document.querySelector('.presenter .left');
 		const started = Date.now();
 		let last = -1;
 		
@@ -655,8 +673,8 @@ const Deck = (() =>
 	/** the pace a demo plays at: the deck's speed, times the renderer's own scale (the ban plays in real time) */
 	const pace = (demo) => speeds[speed] * (demo.view.scale ?? 1);
 	
-	/** the pace as the foot writes it: ×0.5, in Polish ×0,5 */
-	const paceText = (demo) => language() === 'pl' ? String(pace(demo)).replace('.', ',') : String(pace(demo));
+	/** the pace as the foot writes it: ×0.5, in German or Polish ×0,5 */
+	const paceText = (demo) => language() === 'en' ? String(pace(demo)) : String(pace(demo)).replace('.', ',');
 	
 	const replay = (demo) =>
 	{
@@ -977,8 +995,8 @@ if(/^[0-9]$/.test(event.key))
 		}
 	};
 	
-	/** English or Polish: <html lang>, the title, the road's names, the buttons' titles; remembered, and in
-	    the address (?lang=pl) so that a copied link opens in the language on screen */
+	/** English or the second language: <html lang>, the title, the road's names, the buttons' titles;
+	    remembered, and in the address (?lang=de) so that a copied link opens in the language on screen */
 	const applyLanguage = (chosen) =>
 	{
 		document.documentElement.lang = chosen;
@@ -993,7 +1011,7 @@ if(/^[0-9]$/.test(event.key))
 		}
 		
 		const url = new URL(location.href);
-		const wanted = chosen === 'pl' ? 'pl' : null;
+		const wanted = chosen === 'en' ? null : chosen;
 		if(embedded === false && params.has('presenter') === false && url.searchParams.get('lang') !== wanted)
 		{
 			wanted === null ? url.searchParams.delete('lang') : url.searchParams.set('lang', wanted);
@@ -1006,14 +1024,14 @@ if(/^[0-9]$/.test(event.key))
 		{
 			button.title = t(titles[button.dataset.key]);
 		});
-		const buttons = {'.language': 'English / Polish (J)', '.theme': 'Dark / light (T)', '.help-toggle': 'Shortcuts (?)'};
+		const buttons = {'.language': 'English / {language} (J)', '.theme': 'Dark / light (T)', '.help-toggle': 'Shortcuts (?)'};
 		for(const [selector, text] of Object.entries(buttons))
 		{
 			const button = chrome.querySelector(selector);
 			if(button)
 			{
-				button.title = t(text);
-				button.setAttribute('aria-label', t(text));
+				button.title = t(text, {language: secondName()});
+				button.setAttribute('aria-label', button.title);
 			}
 		}
 		if(help.hidden === false)
@@ -1023,10 +1041,10 @@ if(/^[0-9]$/.test(event.key))
 	};
 	
 	/** J, the toggle, the presenter's window: the other language, for every window of the deck */
-	const switchLanguage = (chosen = language() === 'pl' ? 'en' : 'pl', tell = true) =>
+	const switchLanguage = (chosen = language() === 'en' ? second() : 'en', tell = true) =>
 	{
-		// an English deck has nothing to switch to
-		if(languages.length < 2)
+		// an English deck has nothing to switch to, and another window may name a language this deck lacks
+		if(languages.length < 2 || languages.includes(chosen) === false)
 		{
 			return;
 		}
@@ -1070,7 +1088,7 @@ if(/^[0-9]$/.test(event.key))
 			[['F'], 'full screen'],
 			[['B', '.'], 'blank screen'],
 			[['T'], 'dark / light'],
-			[['J'], 'English / Polish'],
+			[['J'], 'English / {language}'],
 			[['P'], 'the presenter\'s window: notes, next slide, clocks'],
 			[['?', 'H'], 'this list'],
 		]],
@@ -1093,7 +1111,7 @@ if(/^[0-9]$/.test(event.key))
 	const renderHelp = () =>
 	{
 		const keys = (names) => names.map((name) => `<kbd>${name === 'Space' ? t('Space') : name}</kbd>`).join(' ');
-		const row = ([what, does]) => `<dt>${Array.isArray(what) ? keys(what) : `<span class="gesture">${t(what)}</span>`}</dt><dd>${t(does)}</dd>`;
+		const row = ([what, does]) => `<dt>${Array.isArray(what) ? keys(what) : `<span class="gesture">${t(what)}</span>`}</dt><dd>${t(does, {language: secondName()})}</dd>`;
 		// J only where there is another language to switch to
 		const shown = (rows) => rows.filter(([what]) => languages.length > 1 || what[0] !== 'J');
 		const group = ([name, rows]) => `<section><div class="help-group">${t(name)}</div><dl>${shown(rows).map(row).join('')}</dl></section>`;
@@ -1120,7 +1138,7 @@ if(/^[0-9]$/.test(event.key))
 		}
 	};
 	
-	/** the moon and the sun of the theme toggle: drawn, so they need no Polish */
+	/** the moon and the sun of the theme toggle: drawn, so they need no translation */
 	const moon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="solid" d="M14 8.53A6 6 0 1 1 7.47 2a4.67 4.67 0 0 0 6.53 6.53Z"/></svg>';
 	const sun = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle class="solid" cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M3.05 12.95l1.13-1.13M11.82 4.18l1.13-1.13"/></svg>';
 	
@@ -1160,12 +1178,12 @@ if(/^[0-9]$/.test(event.key))
 		
 		chrome.className = 'chrome';
 		chrome.innerHTML = `<button type="button" class="help-toggle">?</button><button type="button" class="theme"><span class="dark">${moon}</span> · <span class="light">${sun}</span></button>`
-			+ (languages.length > 1 ? '<button type="button" class="language"><span class="en">EN</span> · <span class="pl">PL</span></button>' : '')
+			+ (second() === null ? '' : `<button type="button" class="language"><span class="en">EN</span> · <span class="${second()}">${second().toUpperCase()}</span></button>`)
 			+ '<span class="left" hidden></span><span class="count"></span>';
 		findStations();
 		addMiniRoads();
 		addDemoFeet();
-		applyLanguage(chosen === 'pl' && languages.includes('pl') ? 'pl' : 'en');
+		applyLanguage(languages.includes(chosen) ? chosen : 'en');
 		channel?.addEventListener('message', ({data}) =>
 		{
 			if(data.type === 'language' && data.language !== language())
